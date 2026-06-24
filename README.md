@@ -1,5 +1,7 @@
 # VCN 38: Glass Box
 
+[Event page](https://luma.com/vcn-38-glass-box-trace-agents-with-opent?tk=4XpvaB)
+
 Build the observability layer for agents from OTel primitives. No SaaS.
 
 Agents fail quietly. Tool calls silently skip. The model returns a hallucination. The trace would have told you — but you didn't ship one, because LangSmith costs money and Braintrust costs money and Helicone costs money and you decided to "add observability later."
