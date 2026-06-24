@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docs — VCN #38: Glass Box</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="vcn-badge">VCN #38</span>
+        <h1 class="site-title">Glass Box</h1>
+        <p class="site-sub">Build observability for agents from OTel primitives. No SaaS.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Story</a>
+        <a href="docs.html" class="nav-link active">Docs</a>
+        <a href="glossary.html" class="nav-link">Glossary</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="docs-main">
+
+    <aside class="docs-sidebar">
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">OpenTelemetry</div>
+          <a href="#what-is-otel" class="sidebar-link">What is OpenTelemetry?</a>
+          <a href="#otel-architecture" class="sidebar-link">Architecture</a>
+          <a href="#otel-primitives" class="sidebar-link">Primitives</a>
+          <a href="#otel-collector" class="sidebar-link">The Collector</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">For AI / LLM Agents</div>
+          <a href="#openinference" class="sidebar-link">OpenInference</a>
+          <a href="#semantic-conventions" class="sidebar-link">Semantic Conventions</a>
+          <a href="#quickstart" class="sidebar-link">Quickstart</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Backends</div>
+          <a href="#jaeger" class="sidebar-link">Jaeger (local)</a>
+          <a href="#phoenix" class="sidebar-link">Phoenix (AI-native)</a>
+          <a href="#grafana" class="sidebar-link">Grafana</a>
+        </div>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+
+      <div class="docs-hero">
+        <h1>OpenTelemetry Documentation</h1>
+        <p class="docs-hero-sub">Everything you need to understand and instrument agents with OTel.</p>
+      </div>
+
+      <!-- WHAT IS OTEL -->
+      <section id="what-is-otel" class="doc-section">
+        <h2>What is OpenTelemetry?</h2>
+        <p>OpenTelemetry (OTel) is an <strong>open-source observability framework</strong> — a vendor-neutral standard for collecting, processing, and exporting telemetry data (traces, metrics, and logs) from applications.</p>
+
+        <div class="info-box">
+          <div class="info-icon">ℹ</div>
+          <div class="info-text">
+            OpenTelemetry is a <a href="https://cncf.io" target="_blank">CNCF</a> (Cloud Native Computing Foundation) project. It merged the OpenCensus and OpenTracing projects in 2019 and is now the industry standard for observability instrumentation.
+          </div>
+        </div>
+
+        <p>The key insight of OTel is <strong>separation of concerns</strong>:</p>
+        <ul class="doc-list">
+          <li>Your code emits telemetry using the OTel API (vendor-neutral)</li>
+          <li>The OTel SDK implements the API</li>
+          <li>An OTel Collector receives and routes the telemetry</li>
+          <li>A backend (Jaeger, Grafana, Datadog, etc.) stores and visualizes it</li>
+        </ul>
+        <p>This means you can switch backends without changing your instrumentation code. You're not locked into any vendor's SDK.</p>
+
+        <div class="why-panel">
+          <h3>Why OTel for AI agents specifically?</h3>
+          <p>Traditional application monitoring tracks HTTP requests, database queries, and error rates. AI agents have different primitives:</p>
+          <ul class="doc-list">
+            <li>LLM calls (input tokens, output tokens, model, latency)</li>
+            <li>Prompt templates (what was injected? what was the system prompt?)</li>
+            <li>Tool invocations (which tools? with what arguments?)</li>
+            <li>RAG retrieval (what documents were fetched? with what similarity scores?)</li>
+            <li>Multi-step reasoning chains (which span called which?)</li>
+          </ul>
+          <p>OTel's span model is a natural fit: each step is a span, parent-child relationships model the chain of reasoning, and attributes on spans carry the LLM-specific data.</p>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section id="otel-architecture" class="doc-section">
+        <h2>OTel Architecture</h2>
+
+        <div class="arch-flow">
+          <div class="arch-flow-step">
+            <div class="arch-flow-icon">📦</div>
+            <div class="arch-flow-label">Your Application</div>
+            <div class="arch-flow-desc">Emits spans, metrics, and logs via the OTel API</div>
+          </div>
+          <div class="arch-flow-arrow">→</div>
+          <div class="arch-flow-step">
+            <div class="arch-flow-icon">⚙️</div>
+            <div class="arch-flow-label">OTel SDK</div>
+            <div class="arch-flow-desc">Implements the API, batches and processes telemetry</div>
+          </div>
+          <div class="arch-flow-arrow">→</div>
+          <div class="arch-flow-step">
+            <div class="arch-flow-icon">🔄</div>
+            <div class="arch-flow-label">OTel Collector</div>
+            <div class="arch-flow-desc">Receives, filters, transforms, and routes telemetry</div>
+          </div>
+          <div class="arch-flow-arrow">→</div>
+          <div class="arch-flow-step">
+            <div class="arch-flow-icon">🖥️</div>
+            <div class="arch-flow-label">Backend</div>
+            <div class="arch-flow-desc">Jaeger, Grafana Tempo, Prometheus, Datadog, etc.</div>
+          </div>
+        </div>
+
+        <h3>Two export modes</h3>
+        <p>For development, you can skip the collector and export directly from the SDK:</p>
+        <div class="code-block">
+<pre><span class="code-comment"># Mode 1: Direct export (simpler, good for dev)</span>
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+
+exporter = OTLPSpanExporter(endpoint="http://localhost:4317")
+
+<span class="code-comment"># Mode 2: Via collector (recommended for production)</span>
+<span class="code-comment"># SDK → localhost:4317 → Collector → any backend</span></pre>
+        </div>
+      </section>
+
+      <!-- PRIMITIVES -->
+      <section id="otel-primitives" class="doc-section">
+        <h2>The Four Primitives</h2>
+
+        <div class="primitive-docs">
+          <div class="prim-doc-item">
+            <div class="prim-doc-header">
+              <span class="prim-doc-icon">🧵</span>
+              <h3>Traces</h3>
+            </div>
+            <p>A <strong>trace</strong> represents the entire end-to-end journey of a single request. It has a unique <code>trace_id</code> and consists of one or more spans.</p>
+            <div class="code-block">
+<pre>trace_id: "8e2c4a1f9b3d6e7c"
+spans:
+  - span_id: "a1b2c3"  name: "agent.run"      duration: 1200ms
+  - span_id: "d4e5f6"  name: "rag.retrieve"   duration: 340ms  parent: "a1b2c3"
+  - span_id: "g7h8i9"  name: "llm.completion" duration: 620ms  parent: "a1b2c3"
+  - span_id: "j1k2l3"  name: "tool.search"    duration: 180ms  parent: "g7h8i9"</pre>
+            </div>
+          </div>
+
+          <div class="prim-doc-item">
+            <div class="prim-doc-header">
+              <span class="prim-doc-icon">📦</span>
+              <h3>Spans</h3>
+            </div>
+            <p>A <strong>span</strong> is the unit of work within a trace. Each span has:</p>
+            <ul class="doc-list">
+              <li><code>trace_id</code> — which trace this belongs to</li>
+              <li><code>span_id</code> — this span's unique ID</li>
+              <li><code>parent_span_id</code> — parent span (if nested)</li>
+              <li><code>name</code> — what operation this is</li>
+              <li><code>start_time</code> / <code>end_time</code></li>
+              <li><code>attributes</code> — key-value metadata (model, token counts, etc.)</li>
+              <li><code>events</code> — timestamped logs within the span</li>
+              <li><code>status</code> — OK, ERROR, or UNSET</li>
+            </ul>
+            <div class="code-block">
+<pre><span class="code-comment"># Creating a span manually</span>
+from opentelemetry import trace
+
+tracer = trace.get_tracer("my-agent")
+
+with tracer.start_as_current_span("rag.retrieve") as span:
+    span.set_attribute("query", user_query)
+    results = retrieve_documents(user_query)
+    span.set_attribute("result_count", len(results))
+    span.set_attribute("top_score", results[0].score)</pre>
+            </div>
+          </div>
+
+          <div class="prim-doc-item">
+            <div class="prim-doc-header">
+              <span class="prim-doc-icon">📊</span>
+              <h3>Metrics</h3>
+            </div>
+            <p><strong>Metrics</strong> are numerical values aggregated over time. OTel has three instrument types:</p>
+            <table class="doc-table">
+              <thead>
+                <tr><th>Instrument</th><th>Use case</th><th>Example</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Counter</code></td><td>Ever-increasing count</td><td>Total LLM calls, total errors</td></tr>
+                <tr><td><code>Histogram</code></td><td>Distribution of values</td><td>Request latency, token counts</td></tr>
+                <tr><td><code>Gauge</code></td><td>Current value</td><td>Active agent sessions</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="prim-doc-item">
+            <div class="prim-doc-header">
+              <span class="prim-doc-icon">📝</span>
+              <h3>Logs</h3>
+            </div>
+            <p>OTel <strong>logs</strong> are structured text events correlated to traces via <code>trace_id</code> and <code>span_id</code>. You can bridge your existing logging library (Python <code>logging</code>, structlog) into OTel so logs appear alongside spans.</p>
+            <div class="code-block">
+<pre><span class="code-comment"># Bridge Python logging to OTel</span>
+from opentelemetry.sdk._logs import LoggerProvider
+from opentelemetry._logs import set_logger_provider
+from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+<span class="code-comment"># Logs are now correlated to the active span</span>
+import logging
+logging.info("Retrieved %d documents", len(results))
+<span class="code-comment"># → emits log with trace_id + span_id attached</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLLECTOR -->
+      <section id="otel-collector" class="doc-section">
+        <h2>The OTel Collector</h2>
+        <p>The Collector is a proxy/router for telemetry. It receives data from your app, processes it (filter, transform, sample), and exports to one or more backends.</p>
+
+        <div class="code-block">
+<pre><span class="code-comment"># collector.yaml — minimal config</span>
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+
+exporters:
+  jaeger:
+    endpoint: jaeger:14250
+    tls:
+      insecure: true
+  logging:
+    loglevel: debug
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger, logging]</pre>
+        </div>
+
+        <div class="code-block">
+<pre><span class="code-comment"># Run collector + Jaeger with docker-compose</span>
+version: "3"
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/config.yaml
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14250:14250"  # gRPC from collector</pre>
+        </div>
+      </section>
+
+      <!-- OPENINFERENCE -->
+      <section id="openinference" class="doc-section">
+        <h2>OpenInference</h2>
+        <p><strong>OpenInference</strong> is an open standard (and library) from <a href="https://arize.com" target="_blank">Arize AI</a> for AI/LLM observability built on top of OTel. It defines semantic conventions specific to LLM operations and ships auto-instrumentation packages for every major AI framework.</p>
+
+        <div class="info-box">
+          <div class="info-icon">ℹ</div>
+          <div class="info-text">
+            OTel's official GenAI semantic conventions (<code>gen_ai.*</code> attributes) are still experimental as of 2025. OpenInference fills this gap now, and its conventions are becoming the de-facto standard.
+          </div>
+        </div>
+
+        <h3>Install for Anthropic / Claude Agent SDK</h3>
+        <div class="code-block">
+<pre>pip install openinference-instrumentation-anthropic \
+            opentelemetry-sdk \
+            opentelemetry-exporter-otlp</pre>
+        </div>
+
+        <h3>Minimal instrumentation</h3>
+        <div class="code-block">
+<pre>import anthropic
+from openinference.instrumentation.anthropic import AnthropicInstrumentor
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
+    ConsoleSpanExporter,  <span class="code-comment"># prints to stdout — read by hand!</span>
+)
+
+<span class="code-comment"># Set up the tracer provider</span>
+provider = TracerProvider()
+provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+trace.set_tracer_provider(provider)
+
+<span class="code-comment"># One line instruments all Anthropic SDK calls</span>
+AnthropicInstrumentor().instrument()
+
+<span class="code-comment"># Now use Anthropic as normal — spans emit automatically</span>
+client = anthropic.Anthropic()
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "What are OTel primitives?"}]
+)
+<span class="code-comment"># → A span is printed to stdout with model, tokens, prompt, response</span></pre>
+        </div>
+
+        <h3>Available instrumentors</h3>
+        <table class="doc-table">
+          <thead>
+            <tr><th>Package</th><th>Instruments</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>openinference-instrumentation-anthropic</code></td><td>Anthropic SDK, Claude Agent SDK (v1.0.3+)</td></tr>
+            <tr><td><code>openinference-instrumentation-openai</code></td><td>OpenAI SDK</td></tr>
+            <tr><td><code>openinference-instrumentation-langchain</code></td><td>LangChain, LangGraph</td></tr>
+            <tr><td><code>openinference-instrumentation-dspy</code></td><td>DSPy</td></tr>
+            <tr><td><code>openinference-instrumentation-crewai</code></td><td>CrewAI</td></tr>
+            <tr><td><code>openinference-instrumentation-llama-index</code></td><td>LlamaIndex</td></tr>
+            <tr><td><code>openinference-instrumentation-bedrock</code></td><td>AWS Bedrock</td></tr>
+            <tr><td><code>openinference-instrumentation-google-genai</code></td><td>Google GenAI</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SEMANTIC CONVENTIONS -->
+      <section id="semantic-conventions" class="doc-section">
+        <h2>Semantic Conventions</h2>
+        <p>Semantic conventions define standard names for span attributes so dashboards and queries work across frameworks. OpenInference defines:</p>
+
+        <table class="doc-table">
+          <thead>
+            <tr><th>Attribute</th><th>Description</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>llm.model_name</code></td><td>Model identifier</td><td><code>claude-sonnet-4-6</code></td></tr>
+            <tr><td><code>llm.input_messages</code></td><td>Prompt messages array</td><td><code>[{"role":"user","content":"..."}]</code></td></tr>
+            <tr><td><code>llm.output_messages</code></td><td>Response messages</td><td><code>[{"role":"assistant","content":"..."}]</code></td></tr>
+            <tr><td><code>llm.token_count.prompt</code></td><td>Input token count</td><td><code>1847</code></td></tr>
+            <tr><td><code>llm.token_count.completion</code></td><td>Output token count</td><td><code>312</code></td></tr>
+            <tr><td><code>llm.invocation_parameters</code></td><td>Model parameters</td><td><code>{"max_tokens": 1024, "temperature": 0}</code></td></tr>
+            <tr><td><code>retrieval.documents</code></td><td>RAG documents retrieved</td><td>Array of doc objects</td></tr>
+            <tr><td><code>tool.name</code></td><td>Tool that was called</td><td><code>web_search</code></td></tr>
+            <tr><td><code>tool.parameters</code></td><td>Arguments passed to tool</td><td><code>{"query": "OTel primitives"}</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- QUICKSTART -->
+      <section id="quickstart" class="doc-section">
+        <h2>Quickstart: Full Local Stack</h2>
+        <p>Get traces flowing from an Anthropic agent to Jaeger in about 10 minutes.</p>
+
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Start the backend</h4>
+              <div class="code-block">
+<pre><span class="code-comment"># Jaeger all-in-one (receives OTLP, shows UI)</span>
+docker run -d --name jaeger \
+  -p 16686:16686 \
+  -p 4317:4317 \
+  -p 4318:4318 \
+  jaegertracing/jaeger:latest</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Install Python packages</h4>
+              <div class="code-block">
+<pre>pip install anthropic \
+            openinference-instrumentation-anthropic \
+            opentelemetry-sdk \
+            opentelemetry-exporter-otlp-proto-grpc</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>Instrument and run</h4>
+              <div class="code-block">
+<pre>import anthropic
+from openinference.instrumentation.anthropic import AnthropicInstrumentor
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+
+provider = TracerProvider()
+provider.add_span_processor(
+    BatchSpanProcessor(
+        OTLPSpanExporter(endpoint="http://localhost:4317", insecure=True)
+    )
+)
+trace.set_tracer_provider(provider)
+AnthropicInstrumentor().instrument()
+
+client = anthropic.Anthropic()
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=512,
+    messages=[{"role": "user", "content": "Tell me about observability"}]
+)
+print(response.content[0].text)</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h4>View the trace</h4>
+              <p>Open <code>http://localhost:16686</code>, select your service, and click "Find Traces." You'll see the LLM call with token counts, prompt content, and latency.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKENDS -->
+      <section id="jaeger" class="doc-section">
+        <h2>Jaeger (Local Dev)</h2>
+        <p>Jaeger is the easiest local backend. The <code>all-in-one</code> image includes a collector, query API, and web UI. Use it to get started quickly — it accepts OTLP directly since Jaeger v2.</p>
+        <p><strong>UI:</strong> <code>http://localhost:16686</code></p>
+        <p><strong>Best for:</strong> Solo dev, learning, quick iteration. Not for production (in-memory storage, single process).</p>
+      </section>
+
+      <section id="phoenix" class="doc-section">
+        <h2>Phoenix (AI-Native)</h2>
+        <p><strong>Arize Phoenix</strong> is an open-source AI observability platform built by the same team that maintains OpenInference. It understands LLM spans natively — you get token usage charts, prompt/response diffs, RAG retrieval quality scores, and evals out of the box.</p>
+        <div class="code-block">
+<pre>pip install arize-phoenix
+
+<span class="code-comment"># Run Phoenix locally</span>
+python -m phoenix.server.main</pre>
+        </div>
+        <p><strong>UI:</strong> <code>http://localhost:6006</code></p>
+        <p><strong>Best for:</strong> AI-specific analysis, evals, prompt debugging. Use this once you've read traces by hand in Jaeger.</p>
+      </section>
+
+      <section id="grafana" class="doc-section">
+        <h2>Grafana (Production)</h2>
+        <p>The full Grafana stack (Grafana + Tempo for traces + Prometheus for metrics + Loki for logs) is the production-grade self-hosted option. More complex to set up but enterprise-ready.</p>
+        <p><strong>Best for:</strong> When you need metrics + traces + logs in one place at scale. Run via <code>grafana/otel-lgtm</code> Docker image for local testing.</p>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>VCN #38 Glass Box &mdash; Frontier Tower</span>
+      <nav>
+        <a href="index.html">Story</a>
+        <a href="docs.html">Docs</a>
+        <a href="glossary.html">Glossary</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>

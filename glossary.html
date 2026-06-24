@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glossary — VCN #38: Glass Box</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="vcn-badge">VCN #38</span>
+        <h1 class="site-title">Glass Box</h1>
+        <p class="site-sub">Build observability for agents from OTel primitives. No SaaS.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Story</a>
+        <a href="docs.html" class="nav-link">Docs</a>
+        <a href="glossary.html" class="nav-link active">Glossary</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="glossary-main">
+
+    <div class="glossary-header">
+      <h1>Glossary</h1>
+      <p>Every term you'll hear at VCN #38, explained plainly.</p>
+    </div>
+
+    <div class="glossary-search-bar">
+      <input type="text" id="glossary-search" placeholder="Search terms..." class="glossary-search-input">
+    </div>
+
+    <div class="glossary-alphabet">
+      <a href="#section-o" class="alpha-link">O</a>
+      <a href="#section-s" class="alpha-link">S</a>
+      <a href="#section-t" class="alpha-link">T</a>
+      <a href="#section-c" class="alpha-link">C</a>
+      <a href="#section-l" class="alpha-link">L</a>
+      <a href="#section-r" class="alpha-link">R</a>
+      <a href="#section-i" class="alpha-link">I</a>
+      <a href="#section-a" class="alpha-link">A</a>
+      <a href="#section-g" class="alpha-link">G</a>
+    </div>
+
+    <div class="glossary-body" id="glossary-body">
+
+      <!-- O -->
+      <div class="alpha-section" id="section-o">
+        <div class="alpha-header">O</div>
+
+        <div class="glossary-entry" data-term="observability">
+          <div class="entry-term">Observability</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The ability to understand the internal state of a system by examining its external outputs (traces, metrics, logs). Observability is different from monitoring: monitoring tells you <em>that</em> something is wrong; observability tells you <em>why</em> and <em>where</em>.
+          </div>
+          <div class="entry-example">
+            In the context of AI agents: observability means you can look at a trace and see exactly which tool was called, what context the model received, how many tokens it consumed, and why it produced the output it did — without modifying the agent.
+          </div>
+          <div class="entry-see">See also: <a href="#trace">Trace</a>, <a href="#span">Span</a></div>
+        </div>
+
+        <div class="glossary-entry" data-term="opentelemetry otel">
+          <div class="entry-term" id="otel">OpenTelemetry (OTel)</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            An open-source, vendor-neutral observability framework and toolkit. It provides a standard API and SDK for emitting traces, metrics, and logs from applications, and an Collector for routing that data to any backend. Governed by the CNCF.
+          </div>
+          <div class="entry-example">
+            You instrument your agent with the OTel SDK. Spans flow to an OTel Collector. The collector sends them to Jaeger, Grafana, or wherever you want. None of these are locked to each other.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="openinference">
+          <div class="entry-term">OpenInference</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            An open standard (and Python library) from Arize AI that defines semantic conventions for AI/LLM observability on top of OTel. It ships auto-instrumentation packages for OpenAI, Anthropic, LangChain, DSPy, CrewAI, LlamaIndex, and others.
+          </div>
+          <div class="entry-example">
+            <code>from openinference.instrumentation.anthropic import AnthropicInstrumentor</code><br>
+            <code>AnthropicInstrumentor().instrument()</code><br>
+            Now every Anthropic SDK call emits a span with model name, token counts, and prompt/response content.
+          </div>
+          <div class="entry-see">See also: <a href="#semantic-conventions">Semantic Conventions</a></div>
+        </div>
+
+        <div class="glossary-entry" data-term="otlp">
+          <div class="entry-term">OTLP (OpenTelemetry Protocol)</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The wire format and transport protocol used to send telemetry data between OTel components. Supports gRPC (port 4317) and HTTP (port 4318). Most backends accept OTLP directly.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="otel collector">
+          <div class="entry-term">OTel Collector</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            A standalone service that receives telemetry from your application, processes it (filter, sample, transform), and exports it to one or more backends. Acts as a telemetry router. Decouples your app from the backend choice.
+          </div>
+          <div class="entry-see">See also: <a href="#otel">OpenTelemetry</a></div>
+        </div>
+      </div>
+
+      <!-- S -->
+      <div class="alpha-section" id="section-s">
+        <div class="alpha-header">S</div>
+
+        <div class="glossary-entry" data-term="span">
+          <div class="entry-term" id="span">Span</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The fundamental unit of work in distributed tracing. A span represents a single named operation with a start time, end time, and a set of key-value attributes. Spans form a tree (parent-child relationships) that together make a trace.
+          </div>
+          <div class="entry-example">
+            One LLM call = one span. One tool invocation = one span. One RAG retrieval = one span. The spans are nested: the "agent.run" span is the parent; "llm.completion" and "rag.retrieve" are children.
+          </div>
+          <div class="entry-anatomy">
+            <strong>Anatomy of a span:</strong>
+            <ul>
+              <li><code>trace_id</code> — which trace this belongs to</li>
+              <li><code>span_id</code> — this span's unique ID</li>
+              <li><code>parent_span_id</code> — parent (if nested)</li>
+              <li><code>name</code> — what operation</li>
+              <li><code>start_time</code> / <code>end_time</code></li>
+              <li><code>attributes</code> — key-value metadata</li>
+              <li><code>status</code> — OK / ERROR</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="saas observability langsmith braintrust helicone datadog">
+          <div class="entry-term">SaaS Observability</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            Managed observability platforms that provide hosted dashboards for AI agent traces. Examples: LangSmith, Braintrust, Helicone, Datadog, New Relic. They require sending your telemetry (including prompts and responses) to their servers.
+          </div>
+          <div class="entry-example">
+            <strong>When to use:</strong> When you already understand OTel and need convenience, and the cost and privacy trade-off is acceptable.<br>
+            <strong>When not to use:</strong> When you haven't yet read a trace by hand. You can't interpret a dashboard for a system you don't understand.
+          </div>
+          <div class="entry-see">See also: <a href="#otel">OpenTelemetry</a>, <a href="docs.html#jaeger">Jaeger</a></div>
+        </div>
+
+        <div class="glossary-entry" data-term="semantic conventions">
+          <div class="entry-term" id="semantic-conventions">Semantic Conventions</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            Agreed-upon standard names for span attributes so that different libraries and frameworks emit compatible telemetry. Defined by OTel (e.g., <code>http.method</code>, <code>db.system</code>) and by OpenInference for AI (e.g., <code>llm.model_name</code>, <code>llm.token_count.prompt</code>).
+          </div>
+        </div>
+      </div>
+
+      <!-- T -->
+      <div class="alpha-section" id="section-t">
+        <div class="alpha-header">T</div>
+
+        <div class="glossary-entry" data-term="trace tracing distributed tracing">
+          <div class="entry-term" id="trace">Trace / Distributed Trace</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            A complete record of one request's journey through a system, from start to finish. A trace has a unique <code>trace_id</code> and consists of all the spans generated during that request. Think of it as a timeline showing every operation that happened and how long each took.
+          </div>
+          <div class="entry-example">
+            One user message → one agent run → one trace. The trace shows: RAG took 340ms (and returned 3 documents), the LLM call took 620ms (and used 1,847 input tokens), the tool call returned in 180ms.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="tracer provider">
+          <div class="entry-term">TracerProvider</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The OTel SDK object you configure once at startup. It controls how spans are created, processed (batched, sampled), and exported. You register span processors (which hold exporters) with the TracerProvider.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="telemetry">
+          <div class="entry-term">Telemetry</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The automated measurement and transmission of data from a system. In OTel, telemetry is the collective term for traces, metrics, and logs — the three signals that give you observability.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="token tokens">
+          <div class="entry-term">Tokens</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The unit of text that LLMs process. Roughly 4 characters ≈ 1 token in English. LLMs have a context window limit in tokens and charge per token used. Observability tracks both prompt tokens (input) and completion tokens (output) per LLM call.
+          </div>
+          <div class="entry-example">
+            A span attribute <code>llm.token_count.prompt: 1847</code> means the prompt you sent to the model was 1,847 tokens. Monitoring this helps you detect context window bloat.
+          </div>
+        </div>
+      </div>
+
+      <!-- C -->
+      <div class="alpha-section" id="section-c">
+        <div class="alpha-header">C</div>
+
+        <div class="glossary-entry" data-term="context window context engineering">
+          <div class="entry-term">Context Window</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The maximum number of tokens an LLM can process in a single call — both input (prompt) and output (completion) combined. Exceeding it causes errors or truncation. Observability helps you track context window usage per call.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="context engineering">
+          <div class="entry-term">Context Engineering</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The practice of deliberately curating what information goes into an LLM's context window for a given request: which documents to retrieve, what conversation history to include, how to structure the system prompt, what to summarize vs. keep verbatim.
+          </div>
+          <div class="entry-example">
+            Context engineering and observability go hand-in-hand. You engineer the context → you trace the agent → you inspect the span to verify the model actually received the right context → you iterate.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="collector otel collector">
+          <div class="entry-term">Collector</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            Short for OTel Collector. A separate process that receives telemetry from your app, applies processing (filtering, sampling, attribute transformation), and routes to backends. Using a collector decouples your app from the backend.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="cncf">
+          <div class="entry-term">CNCF</div>
+          <div class="entry-pos">noun / acronym</div>
+          <div class="entry-def">
+            Cloud Native Computing Foundation. An open-source foundation under the Linux Foundation that hosts projects like Kubernetes, Prometheus, and OpenTelemetry. CNCF membership and incubation signals a project is production-grade and vendor-neutral.
+          </div>
+        </div>
+      </div>
+
+      <!-- L -->
+      <div class="alpha-section" id="section-l">
+        <div class="alpha-header">L</div>
+
+        <div class="glossary-entry" data-term="log logs logging structured logs">
+          <div class="entry-term">Logs</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The third OTel signal. Timestamped text records of events emitted by your application. In OTel, logs are correlated to traces via <code>trace_id</code> and <code>span_id</code>, so you can jump from a trace to the exact logs emitted during that span.
+          </div>
+          <div class="entry-example">
+            Without OTel: logs are flat text, hard to correlate with specific requests.<br>
+            With OTel: logs carry <code>trace_id</code>, so you click a slow span → see all logs emitted during it.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="langsmith">
+          <div class="entry-term">LangSmith</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            A paid SaaS observability platform from LangChain for tracing LLM applications. Provides a hosted UI for traces, evals, and prompt management. Requires sending traces to LangChain's servers.
+          </div>
+          <div class="entry-see">See also: <a href="#section-s">SaaS Observability</a></div>
+        </div>
+
+        <div class="glossary-entry" data-term="latency">
+          <div class="entry-term">Latency</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            The time between a request being sent and a response being received. A key metric for AI agents: LLM call latency, tool call latency, and total request latency. Spans track latency automatically (end_time − start_time).
+          </div>
+        </div>
+      </div>
+
+      <!-- R -->
+      <div class="alpha-section" id="section-r">
+        <div class="alpha-header">R</div>
+
+        <div class="glossary-entry" data-term="rag retrieval augmented generation">
+          <div class="entry-term">RAG (Retrieval-Augmented Generation)</div>
+          <div class="entry-pos">noun / acronym</div>
+          <div class="entry-def">
+            A pattern where an LLM's responses are grounded by first retrieving relevant documents from a knowledge base, then including those documents in the prompt context. The model generates responses based on retrieved facts rather than relying solely on its training data.
+          </div>
+          <div class="entry-example">
+            Observability reveals RAG failure modes: the retrieval span shows query, results, and similarity scores — making it visible when retrieval returns nothing (causing hallucination) or returns irrelevant documents.
+          </div>
+        </div>
+      </div>
+
+      <!-- I -->
+      <div class="alpha-section" id="section-i">
+        <div class="alpha-header">I</div>
+
+        <div class="glossary-entry" data-term="instrumentation auto-instrumentation">
+          <div class="entry-term">Instrumentation</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            Adding code to an application to emit telemetry. <strong>Manual instrumentation</strong> means you explicitly create spans in your code. <strong>Auto-instrumentation</strong> means a library (like OpenInference) patches your existing code at runtime to emit spans automatically — no code changes needed.
+          </div>
+        </div>
+      </div>
+
+      <!-- A -->
+      <div class="alpha-section" id="section-a">
+        <div class="alpha-header">A</div>
+
+        <div class="glossary-entry" data-term="agent agentic">
+          <div class="entry-term">Agent / AI Agent</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            An AI system that uses an LLM as a reasoning engine to autonomously take sequences of actions (call tools, retrieve information, produce output) toward a goal. Agents are harder to observe than simple LLM calls because they involve multi-step, non-deterministic execution paths.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="attributes span attributes">
+          <div class="entry-term">Attributes (Span Attributes)</div>
+          <div class="entry-pos">noun</div>
+          <div class="entry-def">
+            Key-value pairs attached to a span that carry metadata about the operation. For AI spans: model name, token counts, prompt content, tool arguments. Standard attribute names are defined by semantic conventions.
+          </div>
+          <div class="entry-example">
+            <code>span.set_attribute("llm.model_name", "claude-sonnet-4-6")</code><br>
+            <code>span.set_attribute("llm.token_count.prompt", 1847)</code>
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="arize phoenix">
+          <div class="entry-term">Arize Phoenix</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            An open-source AI observability platform from Arize AI. Understands OpenInference conventions natively, so LLM spans display with human-readable prompts, token usage charts, retrieval quality scores, and evals — without manual configuration.
+          </div>
+        </div>
+      </div>
+
+      <!-- G -->
+      <div class="alpha-section" id="section-g">
+        <div class="alpha-header">G</div>
+
+        <div class="glossary-entry" data-term="grafana">
+          <div class="entry-term">Grafana</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            An open-source observability platform for dashboards, alerting, and data visualization. In the OTel stack, Grafana is the visualization layer; Grafana Tempo stores traces, Prometheus stores metrics, and Loki stores logs. The LGTM stack (Loki + Grafana + Tempo + Mimir) is a common self-hosted setup.
+          </div>
+        </div>
+
+        <div class="glossary-entry" data-term="jaeger">
+          <div class="entry-term">Jaeger</div>
+          <div class="entry-pos">proper noun</div>
+          <div class="entry-def">
+            An open-source distributed tracing backend originally built by Uber. Accepts OTLP (since v2), stores traces, and provides a web UI for searching and visualizing traces. The simplest local backend for getting started with OTel — run as a single Docker container.
+          </div>
+          <div class="entry-example">
+            <code>docker run -p 16686:16686 -p 4317:4317 jaegertracing/jaeger:latest</code><br>
+            UI at <code>http://localhost:16686</code>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.glossary-body -->
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>VCN #38 Glass Box &mdash; Frontier Tower</span>
+      <nav>
+        <a href="index.html">Story</a>
+        <a href="docs.html">Docs</a>
+        <a href="glossary.html">Glossary</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const input = document.getElementById('glossary-search');
+    const entries = document.querySelectorAll('.glossary-entry');
+    const sections = document.querySelectorAll('.alpha-section');
+
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase().trim();
+      entries.forEach(entry => {
+        const terms = (entry.dataset.term || '').toLowerCase();
+        const text = entry.textContent.toLowerCase();
+        entry.style.display = (!q || terms.includes(q) || text.includes(q)) ? '' : 'none';
+      });
+      sections.forEach(section => {
+        const visible = [...section.querySelectorAll('.glossary-entry')].some(e => e.style.display !== 'none');
+        section.style.display = visible ? '' : 'none';
+      });
+    });
+  </script>
+
+</body>
+</html>

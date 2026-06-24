@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VCN #38: Glass Box — Manga Explainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <span class="vcn-badge">VCN #38</span>
+        <h1 class="site-title">Glass Box</h1>
+        <p class="site-sub">Build observability for agents from OTel primitives. No SaaS.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link active">Story</a>
+        <a href="docs.html" class="nav-link">Docs</a>
+        <a href="glossary.html" class="nav-link">Glossary</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="manga-main">
+
+    <!-- SPLASH PAGE -->
+    <section class="manga-splash">
+      <div class="splash-inner">
+        <div class="speed-lines"></div>
+        <h2 class="splash-title">THE SILENT<br>FAILURE</h2>
+        <p class="splash-sub">Your agent is broken. You just don't know it yet.</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1 -->
+    <section class="chapter">
+      <div class="chapter-label">Chapter 1</div>
+      <h2 class="chapter-title">The Black Box Problem</h2>
+
+      <div class="panel-grid grid-2">
+        <div class="panel panel-tall">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right bubble-top">
+              I deployed the agent yesterday. Users are complaining it gives wrong answers.
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-scene dark-scene">
+            <div class="black-box">
+              <span class="box-label">AGENT</span>
+              <div class="question-marks">??? ??? ???</div>
+            </div>
+          </div>
+          <div class="caption">The agent is a black box. Tool calls go in. Answers come out. You have no idea what happened in between.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head sweat"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right">
+              Did it call the right tools? Did retrieval fail silently? Did it hallucinate the whole thing?
+            </div>
+          </div>
+        </div>
+        <div class="panel panel-tall">
+          <div class="sfx">PANIC</div>
+          <div class="panel-scene">
+            <div class="logs-cascade">
+              <div class="log-line">INFO: agent started</div>
+              <div class="log-line">INFO: tool called</div>
+              <div class="log-line">INFO: agent done</div>
+            </div>
+          </div>
+          <div class="caption">The logs tell you nothing useful.</div>
+        </div>
+      </div>
+
+      <div class="interlude">
+        <div class="interlude-bubble">
+          This is the black box problem. Your agent fails quietly, skips tool calls silently, returns hallucinations confidently — and you only find out when users complain.
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2 -->
+    <section class="chapter chapter-alt">
+      <div class="chapter-label">Chapter 2</div>
+      <h2 class="chapter-title">What is Observability?</h2>
+      <p class="chapter-intro">(Is it just QA?)</p>
+
+      <div class="panel-grid grid-3">
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right bubble-top">
+              Observability is not QA.
+            </div>
+          </div>
+        </div>
+        <div class="panel panel-wide">
+          <div class="concept-diagram">
+            <div class="concept-box qa-box">
+              <strong>QA / Testing</strong>
+              <p>Did it pass or fail?</p>
+              <p>Known inputs → expected outputs</p>
+              <p>Run before deploy</p>
+            </div>
+            <div class="vs-label">VS</div>
+            <div class="concept-box obs-box">
+              <strong>Observability</strong>
+              <p>What actually happened?</p>
+              <p>Unknown inputs in production</p>
+              <p>Runs always, in real time</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-left">
+              QA tests that your code is correct. Observability lets you understand behavior you didn't predict.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid grid-2">
+        <div class="panel panel-highlight">
+          <h3 class="panel-heading">For agents, observability means:</h3>
+          <ul class="panel-list">
+            <li>What context did the model actually receive?</li>
+            <li>Which tools were called, and in what order?</li>
+            <li>How many tokens were consumed?</li>
+            <li>Where did latency spike?</li>
+            <li>What did RAG retrieve — or fail to retrieve?</li>
+            <li>Did the model ignore part of the context?</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head lightbulb"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-left bubble-top">
+              Oh! It's like... seeing the model's entire thought process as a timeline?
+            </div>
+          </div>
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right">
+              Exactly. A trace is a receipt of everything that happened.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="context-eng-box">
+        <h3>Observability + Context Engineering</h3>
+        <p><strong>Context engineering</strong> is the practice of carefully curating what goes into an LLM's context window — choosing what to include, exclude, summarize, or retrieve.</p>
+        <p>Observability is how you <em>verify</em> that your context engineering is working. You instrument your agent so you can see: did the right documents get retrieved? Did the model receive the system prompt you intended? Was the context window being wasted on irrelevant tokens?</p>
+        <div class="flow-diagram">
+          <div class="flow-step">User query</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">RAG retrieval</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step highlight-step">Context assembled</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">LLM call</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Tool calls</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Response</div>
+        </div>
+        <p class="flow-caption">A trace records every step. You can see exactly what context the model received at the highlighted step — and whether it was the right context.</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3 -->
+    <section class="chapter">
+      <div class="chapter-label">Chapter 3</div>
+      <h2 class="chapter-title">OTel Primitives</h2>
+      <p class="chapter-intro">The four building blocks of OpenTelemetry</p>
+
+      <div class="panel-grid grid-1">
+        <div class="panel panel-wide">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right bubble-top">
+              OpenTelemetry has four primitives. Think of them like different instruments measuring the same system.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACES -->
+      <div class="primitive-card trace-card">
+        <div class="primitive-icon">🧵</div>
+        <div class="primitive-content">
+          <h3>Traces</h3>
+          <p class="primitive-tagline">"The full journey"</p>
+          <p>A <strong>trace</strong> records the complete path of one request through your system — from the moment a user sends a message to the moment they get a response. Think of it like a receipt that follows a package from sender to receiver.</p>
+          <div class="trace-visual">
+            <div class="trace-bar" style="width:100%; background:#6366f1">
+              <span>Agent Run (1.2s)</span>
+            </div>
+            <div class="trace-bar" style="width:40%; margin-left:5%; background:#8b5cf6">
+              <span>RAG Retrieval (0.4s)</span>
+            </div>
+            <div class="trace-bar" style="width:50%; margin-left:5%; background:#a78bfa">
+              <span>LLM Call (0.6s)</span>
+            </div>
+            <div class="trace-bar" style="width:15%; margin-left:55%; background:#c4b5fd">
+              <span>Tool (0.2s)</span>
+            </div>
+          </div>
+          <p class="trace-caption">Each row is a <strong>span</strong>. Together they form the trace.</p>
+        </div>
+      </div>
+
+      <!-- SPANS -->
+      <div class="primitive-card span-card">
+        <div class="primitive-icon">📦</div>
+        <div class="primitive-content">
+          <h3>Spans</h3>
+          <p class="primitive-tagline">"One unit of work"</p>
+          <p>A <strong>span</strong> is a single named operation with a start time, end time, and attributes. Traces are made of spans. Each LLM call is a span. Each tool call is a span. Each retrieval step is a span.</p>
+          <div class="code-block">
+<pre>Span: "llm.completion"
+  model: "claude-sonnet-4-6"
+  input_tokens: 1847
+  output_tokens: 312
+  duration_ms: 642
+  status: OK
+  attributes:
+    llm.prompts[0]: "You are a helpful..."
+    llm.completions[0]: "Based on the context..."</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="primitive-card metric-card">
+        <div class="primitive-icon">📊</div>
+        <div class="primitive-content">
+          <h3>Metrics</h3>
+          <p class="primitive-tagline">"Aggregated numbers over time"</p>
+          <p><strong>Metrics</strong> are numerical measurements aggregated over time. Where traces tell you what happened in one request, metrics tell you patterns across thousands of requests.</p>
+          <div class="metrics-examples">
+            <div class="metric-chip">p95 latency: 1.4s</div>
+            <div class="metric-chip">tokens/min: 42k</div>
+            <div class="metric-chip">error rate: 0.3%</div>
+            <div class="metric-chip">tool call rate: 2.1/req</div>
+            <div class="metric-chip">cache hit rate: 67%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="primitive-card log-card">
+        <div class="primitive-icon">📝</div>
+        <div class="primitive-content">
+          <h3>Logs</h3>
+          <p class="primitive-tagline">"Timestamped text events"</p>
+          <p><strong>Logs</strong> are the text records you're already familiar with — but in OTel, they're correlated to traces by trace ID. This means you can see a trace, then click into the logs emitted during that specific span.</p>
+          <div class="code-block">
+<pre>2026-06-24T10:23:41Z [INFO]  span=a3f9b trace=8e2c tool="search" query="OTel primitives"
+2026-06-24T10:23:41Z [INFO]  span=a3f9b trace=8e2c results=5 top_score=0.87
+2026-06-24T10:23:42Z [WARN]  span=c1d4e trace=8e2c retrieval latency high: 890ms</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid grid-2" style="margin-top: 2rem;">
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right">
+              So... traces for debugging one request, metrics for monitoring everything, logs for details, spans as the building blocks?
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-left">
+              Exactly. They're called the "three pillars" — traces, metrics, logs. Spans are part of tracing. Together they give you full observability.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4 -->
+    <section class="chapter chapter-alt">
+      <div class="chapter-label">Chapter 4</div>
+      <h2 class="chapter-title">SaaS vs. Rolling Your Own</h2>
+      <p class="chapter-intro">Why does everyone want to sell you a dashboard?</p>
+
+      <div class="panel-grid grid-2">
+        <div class="panel">
+          <div class="panel-scene dark-scene">
+            <div class="saas-logos">
+              <div class="saas-logo">LangSmith</div>
+              <div class="saas-logo">Braintrust</div>
+              <div class="saas-logo">Helicone</div>
+              <div class="saas-logo">Datadog</div>
+            </div>
+          </div>
+          <div class="caption">The SaaS landscape: beautiful dashboards, immediate setup, and a credit card required.</div>
+        </div>
+        <div class="panel panel-tall">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head sweat"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-left">
+              Why not just use LangSmith? It has nice UI...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison-section">
+        <div class="comparison-col saas-col">
+          <h3 class="col-title saas-title">SaaS Observability</h3>
+          <div class="pro-con-list">
+            <div class="pro-item">Beautiful pre-built dashboards</div>
+            <div class="pro-item">LLM-specific metrics out of the box</div>
+            <div class="pro-item">Zero infrastructure to manage</div>
+            <div class="pro-item">5-minute setup</div>
+            <div class="con-item">$0.10–1.00 per 1,000 traces</div>
+            <div class="con-item">Your prompts live on their servers</div>
+            <div class="con-item">Vendor lock-in</div>
+            <div class="con-item">You don't understand what you're measuring</div>
+          </div>
+        </div>
+        <div class="comparison-col otel-col">
+          <h3 class="col-title otel-title">OTel from Primitives</h3>
+          <div class="pro-con-list">
+            <div class="pro-item">Free (open source)</div>
+            <div class="pro-item">Your data stays with you</div>
+            <div class="pro-item">Works with any backend (Jaeger, Grafana, Phoenix)</div>
+            <div class="pro-item">You learn what you're actually measuring</div>
+            <div class="pro-item">Industry standard — skills transfer</div>
+            <div class="con-item">More setup time</div>
+            <div class="con-item">You build the dashboards</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid grid-1">
+        <div class="panel panel-highlight">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right">
+              The real reason to avoid SaaS at first: you can't debug a system you don't understand. Read a trace by hand first. Then use a dashboard.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-box">
+        <p>This is the thesis of VCN #38. Not "SaaS is bad" — but: <strong>don't pay for observability until you can read a trace by hand.</strong> Once you understand OTel from primitives, SaaS dashboards are just convenience wrappers on top of a system you already understand.</p>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5 -->
+    <section class="chapter">
+      <div class="chapter-label">Chapter 5</div>
+      <h2 class="chapter-title">OpenInference: The Plugin Layer</h2>
+
+      <div class="panel-grid grid-2">
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right bubble-top">
+              OTel's GenAI semantic conventions are still experimental. So we use OpenInference — Arize's standard for AI telemetry.
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="arch-diagram">
+            <div class="arch-row">
+              <div class="arch-box framework-box">Your Agent</div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-box plugin-box">OpenInference Instrumentation</div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-box otel-box">OpenTelemetry SDK</div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-box collector-box">OTel Collector</div>
+            </div>
+            <div class="arch-row arch-row-split">
+              <div class="arch-box backend-box">Jaeger</div>
+              <div class="arch-box backend-box">Phoenix</div>
+              <div class="arch-box backend-box">Grafana</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="framework-grid">
+        <div class="framework-chip">OpenAI</div>
+        <div class="framework-chip active">Claude / Anthropic</div>
+        <div class="framework-chip">LangChain</div>
+        <div class="framework-chip">DSPy</div>
+        <div class="framework-chip">CrewAI</div>
+        <div class="framework-chip">LlamaIndex</div>
+        <div class="framework-chip">Bedrock</div>
+        <div class="framework-chip">Google GenAI</div>
+      </div>
+      <p class="framework-note">OpenInference ships instrumentations for all of these. Anthropic instrumentation hit v1.0.3 in May 2025.</p>
+
+      <div class="panel-grid grid-1">
+        <div class="panel">
+          <div class="code-block">
+<pre><span class="code-comment"># 3 lines to instrument your agent</span>
+from openinference.instrumentation.anthropic import AnthropicInstrumentor
+from opentelemetry import trace
+
+AnthropicInstrumentor().instrument()
+
+<span class="code-comment"># Now every Anthropic SDK call emits a span automatically</span>
+client = anthropic.Anthropic()
+response = client.messages.create(...)  <span class="code-comment"># span emitted!</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6 -->
+    <section class="chapter chapter-alt">
+      <div class="chapter-label">Chapter 6</div>
+      <h2 class="chapter-title">The Glass Box</h2>
+
+      <div class="panel-grid grid-1">
+        <div class="panel panel-splash">
+          <div class="sfx sfx-large">GLASS BOX</div>
+          <div class="panel-scene">
+            <div class="glass-box-visual">
+              <div class="glass-box-outer">
+                <div class="glass-box-inner">
+                  <div class="agent-inside">AGENT</div>
+                  <div class="trace-inside">→ span: rag.retrieve</div>
+                  <div class="trace-inside">→ span: llm.completion</div>
+                  <div class="trace-inside">→ span: tool.search</div>
+                  <div class="trace-inside">→ span: llm.completion</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="caption">The agent is now a glass box. You can see every step.</div>
+        </div>
+      </div>
+
+      <div class="panel-grid grid-2">
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character dev">
+              <div class="char-body">
+                <div class="char-head happy"></div>
+                <div class="char-torso">DEV</div>
+              </div>
+            </div>
+            <div class="bubble bubble-right">
+              The trace shows RAG retrieval returned 0 results for that query. That's why it hallucinated!
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-scene">
+            <div class="character mentor">
+              <div class="char-body">
+                <div class="char-head glasses"></div>
+                <div class="char-torso">SENSEI</div>
+              </div>
+            </div>
+            <div class="bubble bubble-left">
+              This is what observability unlocks. Not just "it failed" but "here's exactly where and why."
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ending-banner">
+        <h3>What You'll Build Tonight</h3>
+        <div class="build-steps">
+          <div class="build-step">
+            <div class="step-num">1</div>
+            <div class="step-text">Instrument an agent with OpenInference + OTel SDK</div>
+          </div>
+          <div class="build-step">
+            <div class="step-num">2</div>
+            <div class="step-text">Export spans to stdout — read a trace by hand</div>
+          </div>
+          <div class="build-step">
+            <div class="step-num">3</div>
+            <div class="step-text">Run a local OTel Collector + Jaeger backend</div>
+          </div>
+          <div class="build-step">
+            <div class="step-num">4</div>
+            <div class="step-text">Visualize traces in a UI — no credit card</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>VCN #38 Glass Box &mdash; Frontier Tower</span>
+      <nav>
+        <a href="index.html">Story</a>
+        <a href="docs.html">Docs</a>
+        <a href="glossary.html">Glossary</a>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>
