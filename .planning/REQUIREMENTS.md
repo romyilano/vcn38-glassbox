@@ -41,14 +41,14 @@
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| SITE-01 | — | pending |
-| SITE-02 | — | pending |
-| SITE-03 | — | pending |
-| GEN-01 | — | pending |
-| GEN-02 | — | pending |
-| GEN-03 | — | pending |
-| GEN-04 | — | pending |
-| GEN-05 | — | pending |
-| GEN-06 | — | pending |
-| SKILL-01 | — | pending |
-| SKILL-02 | — | pending |
+| SITE-01 | Phase 1 | pending |
+| SITE-02 | Phase 1 | pending |
+| SITE-03 | Phase 1 | pending |
+| GEN-01 | Phase 2 | pending |
+| GEN-02 | Phase 2 | pending |
+| GEN-03 | Phase 2 | pending |
+| GEN-04 | Phase 2 | pending |
+| GEN-05 | Phase 2 | pending |
+| GEN-06 | Phase 2 | pending |
+| SKILL-01 | Phase 2 | pending |
+| SKILL-02 | Phase 2 | pending |
