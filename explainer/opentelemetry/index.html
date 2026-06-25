@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenTelemetry — A Manga Explainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="manga-header">
+    <div class="header-inner">
+      <span class="kicker">VCN #38 · Glass Box</span>
+      <h1>OpenTelemetry</h1>
+      <p class="tagline">A 12-page manga explainer — how to see inside your AI agents.</p>
+      <p class="byline">Auto-generated with fal.ai · drawn from the Glass Box docs</p>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-inner">
+      <span class="toc-label">Chapters</span>
+      <div class="toc-links">
+        <a href="#page-01">01. The Black Box</a>
+        <a href="#page-02">02. Enter OpenTelemetry</a>
+        <a href="#page-03">03. Separation of Concerns</a>
+        <a href="#page-04">04. Why Agents Are Different</a>
+        <a href="#page-05">05. The Pipeline</a>
+        <a href="#page-06">06. Traces</a>
+        <a href="#page-07">07. Spans</a>
+        <a href="#page-08">08. Metrics</a>
+        <a href="#page-09">09. Logs</a>
+        <a href="#page-10">10. The Collector</a>
+        <a href="#page-11">11. OpenInference</a>
+        <a href="#page-12">12. The Glass Box</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="manga-main">
+    <section class="manga-page" id="page-01">
+      <div class="page-num">01 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-01.jpg" alt="Chapter 1 — The Black Box" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 1 — The Black Box</h2>
+        <p class="takeaway">You shipped an agent you cannot see inside.</p>
+        <p>Kenji deployed an AI agent yesterday. Today a user says it gave a wrong answer — and Kenji has no idea why. Which tools did it call? What did the model actually see? The agent is a black box.</p>
+<p>This is the problem <strong>observability</strong> solves: not testing that code is correct, but being able to ask a running system what it just did.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-02">
+      <div class="page-num">02 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-02.jpg" alt="Chapter 2 — Enter OpenTelemetry" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 2 — Enter OpenTelemetry</h2>
+        <p class="takeaway">A vendor-neutral, open standard for telemetry.</p>
+        <p>Otel-Sensei appears. <strong>OpenTelemetry (OTel)</strong> is an open-source observability framework — a vendor-neutral standard for collecting traces, metrics, and logs from any application.</p>
+<p>It is a <a href="https://cncf.io" target="_blank" rel="noopener">CNCF</a> project that merged OpenCensus and OpenTracing in 2019, and is now the industry standard for instrumentation.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-03">
+      <div class="page-num">03 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-03.jpg" alt="Chapter 3 — Separation of Concerns" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 3 — Separation of Concerns</h2>
+        <p class="takeaway">Your code emits. Backends are swappable.</p>
+        <p>The key insight of OTel is <strong>separation of concerns</strong>. Your code emits telemetry through a vendor-neutral API. The SDK implements that API. A Collector routes the data. A backend stores and visualizes it.</p>
+<p>Because the API is neutral, you can switch backends — Jaeger, Grafana, Datadog — <em>without changing a single line</em> of your instrumentation. No vendor lock-in.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-04">
+      <div class="page-num">04 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-04.jpg" alt="Chapter 4 — Why Agents Are Different" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 4 — Why Agents Are Different</h2>
+        <p class="takeaway">LLM calls, prompts, tools, retrieval, reasoning chains.</p>
+        <p>Traditional monitoring watches HTTP requests and database queries. AI agents have different primitives: LLM calls with token counts, prompt templates, tool invocations, RAG retrieval, and multi-step reasoning chains.</p>
+<p>OTel's span model is a natural fit — each step is a span, parent-child links model the chain of reasoning, and attributes carry the LLM-specific data.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-05">
+      <div class="page-num">05 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-05.jpg" alt="Chapter 5 — The Pipeline" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 5 — The Pipeline</h2>
+        <p class="takeaway">App → SDK → Collector → Backend.</p>
+        <p>Telemetry flows along a pipeline. Your <strong>application</strong> emits spans via the API. The <strong>SDK</strong> batches and processes them. The <strong>Collector</strong> receives, filters, and routes. The <strong>backend</strong> stores and shows it.</p>
+<p>In development you can skip the Collector and export straight from the SDK to <code>localhost:4317</code>. In production, route everything through the Collector.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-06">
+      <div class="page-num">06 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-06.jpg" alt="Chapter 6 — Traces" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 6 — Traces</h2>
+        <p class="takeaway">The end-to-end journey of one request.</p>
+        <p>A <strong>trace</strong> is the entire end-to-end journey of a single request. It carries a unique <code>trace_id</code> and is made of one or more spans.</p>
+<p>Think of it as a receipt for one run of your agent: <code>agent.run</code> called <code>rag.retrieve</code>, then <code>llm.completion</code>, which called <code>tool.search</code> — every step, timed and linked.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-07">
+      <div class="page-num">07 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-07.jpg" alt="Chapter 7 — Spans" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 7 — Spans</h2>
+        <p class="takeaway">The unit of work inside a trace.</p>
+        <p>A <strong>span</strong> is one unit of work within a trace. Each carries a <code>span_id</code>, a <code>parent_span_id</code>, a name, start and end times, a status, timestamped events, and <strong>attributes</strong> — the key-value metadata like model name and token counts.</p>
+<p>Nest spans and the parent-child structure <em>is</em> the agent's reasoning tree, made visible.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-08">
+      <div class="page-num">08 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-08.jpg" alt="Chapter 8 — Metrics" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 8 — Metrics</h2>
+        <p class="takeaway">Numbers aggregated over time.</p>
+        <p><strong>Metrics</strong> are numerical values aggregated over time. OTel has three instrument types: a <code>Counter</code> for ever-increasing totals (LLM calls, errors), a <code>Histogram</code> for distributions (latency, token counts), and a <code>Gauge</code> for a current value (active sessions).</p>
+<p>Where a trace explains one request, metrics show the shape of thousands.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-09">
+      <div class="page-num">09 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-09.jpg" alt="Chapter 9 — Logs" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 9 — Logs</h2>
+        <p class="takeaway">Structured events, correlated to spans.</p>
+        <p>OTel <strong>logs</strong> are structured text events correlated to traces through <code>trace_id</code> and <code>span_id</code>. You can bridge your existing logging library — Python <code>logging</code>, structlog — into OTel.</p>
+<p>Now a log line like "retrieved 5 documents" appears <em>right beside</em> the exact span that produced it. No more grepping across systems.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-10">
+      <div class="page-num">10 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-10.jpg" alt="Chapter 10 — The Collector" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 10 — The Collector</h2>
+        <p class="takeaway">A proxy that receives, processes, and routes.</p>
+        <p>The <strong>Collector</strong> is a proxy and router for telemetry. It receives data from your app, processes it — filter, transform, sample, batch — and exports to one or more backends at once.</p>
+<p>Configure it once in <code>collector.yaml</code> with receivers, processors, and exporters, and your app never needs to know which backend it feeds.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-11">
+      <div class="page-num">11 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-11.jpg" alt="Chapter 11 — OpenInference" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 11 — OpenInference</h2>
+        <p class="takeaway">Semantic conventions for LLM spans.</p>
+        <p><strong>OpenInference</strong>, from Arize AI, is an open standard built on OTel for AI observability. It defines semantic conventions — standard span attribute names like <code>llm.model_name</code> and <code>llm.token_count.prompt</code> — and ships one-line auto-instrumentation for Anthropic, OpenAI, LangChain, and more.</p>
+<p>One call, <code>AnthropicInstrumentor().instrument()</code>, and every model call emits a rich span automatically.</p>
+      </div>
+    </section>
+    <section class="manga-page" id="page-12">
+      <div class="page-num">12 / 12</div>
+      <div class="page-art-wrap"><img class="page-art" src="images/page-12.jpg" alt="Chapter 12 — The Glass Box" loading="lazy"></div>
+      <div class="page-text">
+        <h2>Chapter 12 — The Glass Box</h2>
+        <p class="takeaway">Now you can see exactly where, and why.</p>
+        <p>Point the SDK at a backend and watch the agent light up. <strong>Jaeger</strong> for quick local traces, <strong>Phoenix</strong> for AI-native analysis and evals, <strong>Grafana</strong> for production scale.</p>
+<p>The black box from Chapter 1 is now a <strong>glass box</strong>. When RAG retrieval returns zero results, Kenji sees exactly where — and exactly why. No SaaS lock-in. Just open primitives.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="manga-footer">
+    <p>VCN #38 Glass Box — Frontier Tower. Build observability for agents from OTel primitives. No SaaS.</p>
+    <p><a href="../../docs.html">← Back to the docs</a></p>
+  </footer>
+
+</body>
+</html>
