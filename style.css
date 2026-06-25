@@ -2,6 +2,26 @@
    GLASS BOX — VCN #38 Manga Explainer Site
    ============================================================ */
 
+/* ── AI Panel Images ─────────────────────────────────────────
+   Injected by panels.js when data-ai-panel attribute is present.
+   The .has-ai class hides the original CSS character art.
+   ──────────────────────────────────────────────────────────── */
+.panel-ai-img {
+  width: 100%;
+  display: block;
+  border-radius: 2px;
+  object-fit: cover;
+  object-position: top center;
+  max-height: 260px;
+}
+.panel-scene.has-ai .character,
+.panel-scene.has-ai .black-box,
+.panel-scene.has-ai .logs-cascade,
+.panel-scene.has-ai .glass-box-visual,
+.panel-scene.has-ai .saas-logos {
+  display: none;
+}
+
 :root {
   --ink: #0a0a0a;
   --paper: #fafaf6;
