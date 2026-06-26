@@ -12,8 +12,11 @@ Config (read from .env.local, then .env, then process env):
     FAL_API_KEY  (or FAL_KEY)   — required, your fal.ai key
     FAL_MODEL    (or FAL_KEY_MODEL) — optional, defaults to fal-ai/flux/schnell
 
+This is a private generator: it lives in scripts/ (not served by GitHub
+Pages) and writes the site into docs/explainer/opentelemetry/.
+
 Usage:
-    python explainer/opentelemetry/generate_manga.py
+    python scripts/generate_manga.py
 """
 import os
 import json
@@ -29,8 +32,10 @@ try:
 except ImportError:
     SSL_CTX = ssl.create_default_context()
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(BASE))  # repo root (two levels up)
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(SCRIPT_DIR)  # repo root (parent of scripts/)
+# Output goes into the public site dir served by GitHub Pages.
+BASE = os.path.join(REPO, 'docs', 'explainer', 'opentelemetry')
 IMG_DIR = os.path.join(BASE, 'images')
 
 # ── 1. ENV ──────────────────────────────────────────────────────────────────

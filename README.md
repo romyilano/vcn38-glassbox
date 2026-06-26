@@ -25,3 +25,22 @@ VCN #38: Glass Box is a builder night where we wire OpenTelemetry into an agent 
 - ...and a dozen others
 
 Anthropic instrumentation shipped v1.0.3 in May 2025.
+
+---
+
+## Project layout
+
+GitHub Pages serves **only** the `docs/` directory. Everything outside it is private
+to the repo and never published.
+
+```
+docs/        # public site (GitHub Pages root) — HTML, CSS, JS, images
+scripts/     # private generators (fal.ai image generation) — NOT served
+```
+
+- `scripts/generate_panels.py` — generates the story panel art and patches `docs/index.html`.
+- `scripts/generate_manga.py` — builds the `docs/explainer/opentelemetry/` manga explainer.
+
+Both read `FAL_API_KEY` / `FAL_MODEL` from `.env.local` at the repo root (gitignored)
+and write their output into `docs/`. See
+[`docs/explainer/opentelemetry/README.md`](docs/explainer/opentelemetry/README.md) for details.

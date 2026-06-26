@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""VCN #38 Glass Box — Generate AI manga panel images via fal.ai and patch index.html."""
+"""VCN #38 Glass Box — Generate AI manga panel images via fal.ai and patch docs/index.html.
+
+Private generator (lives in scripts/, not served by GitHub Pages). Reads
+credentials from .env.local at the repo root and writes all output into the
+public docs/ site directory.
+"""
 import os, json, time, ssl
 import urllib.request, urllib.error
 
@@ -7,9 +12,11 @@ try:
     import certifi
     SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 except ImportError:
-    SSL_CTX = ssl.create_default_context(cafile='/Users/romy/homebrew/etc/openssl@3/cert.pem')
+    SSL_CTX = ssl.create_default_context()
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(SCRIPT_DIR)        # repo root (parent of scripts/)
+BASE = os.path.join(REPO, 'docs')         # public site served by GitHub Pages
 
 # ── 1. ENV ──────────────────────────────────────────────────────────────────
 
@@ -26,7 +33,7 @@ def load_env(path):
         pass
     return env
 
-env = {**load_env(f'{BASE}/.env'), **load_env(f'{BASE}/.env.local')}
+env = {**load_env(f'{REPO}/.env'), **load_env(f'{REPO}/.env.local')}
 FAL_KEY = env.get('FAL_KEY') or env.get('FAL_API_KEY') or os.environ.get('FAL_KEY', '')
 if not FAL_KEY:
     raise SystemExit('FAL_KEY not found in .env.local')
